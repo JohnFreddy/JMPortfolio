@@ -181,6 +181,7 @@ function Typewriter({ texts }: { texts: string[] }) {
         setCharIdx((c) => c - 1);
       }, 35);
     } else {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setDeleting(false);
       setTextIdx((i) => (i + 1) % texts.length);
     }
@@ -684,7 +685,6 @@ export default function Portfolio() {
             >
               {[
                 { to: 8, suffix: "+", label: "Years experience" },
-                { to: 4, suffix: "", label: "AI projects shipped" },
                 { to: 100, suffix: "%", label: "Remote-ready" },
               ].map((s) => (
                 <div key={s.label}>
