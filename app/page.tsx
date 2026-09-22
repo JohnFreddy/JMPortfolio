@@ -89,7 +89,7 @@ const PROJECTS = [
   {
     title: "AI Knowledge Base",
     tag: "Full-Stack AI App",
-    tagColor: "#7c3aed",
+    tagColor: "#9d00ff",
     description:
       "Production-grade web application where users upload documents, ask questions, and get streamed AI answers with citations. RAG pipeline with Voyage AI embeddings + Supabase pgvector.",
     tech: ["Next.js", "Claude API", "Vercel AI SDK", "Supabase", "Voyage AI", "pgvector"],
@@ -136,6 +136,75 @@ const EXPERIENCE = [
     type: "education",
   },
 ];
+
+/* ─── StarField ────────────────────────────────────────────── */
+
+function StarField() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const resize = () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    };
+    resize();
+
+    // ~65 small stars, varied size and opacity
+    const stars = Array.from({ length: 65 }, () => ({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      r: Math.random() * 1.1 + 0.25,
+      opacity: Math.random() * 0.55 + 0.15,
+      phase: Math.random() * Math.PI * 2,
+      speed: Math.random() * 0.4 + 0.15,
+    }));
+
+    let animId: number;
+    let t = 0;
+
+    const render = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      t += 0.012;
+
+      for (const s of stars) {
+        const twinkle = 0.65 + Math.sin(t * s.speed + s.phase) * 0.35;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(210, 230, 255, ${s.opacity * twinkle})`;
+        ctx.fill();
+      }
+
+      animId = requestAnimationFrame(render);
+    };
+
+    render();
+    window.addEventListener("resize", resize);
+    return () => {
+      cancelAnimationFrame(animId);
+      window.removeEventListener("resize", resize);
+    };
+  }, []);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      style={{
+        position: "fixed",
+        top: 0,
+        left: 0,
+        width: "100%",
+        height: "100%",
+        pointerEvents: "none",
+        zIndex: 0,
+      }}
+    />
+  );
+}
 
 /* ─── Scroll reveal hook ───────────────────────────────────── */
 
@@ -197,10 +266,11 @@ function Typewriter({ texts }: { texts: string[] }) {
           display: "inline-block",
           width: "2px",
           height: "1.1em",
-          background: "#7c3aed",
+          background: "#00ffff",
           marginLeft: "2px",
           verticalAlign: "text-bottom",
           animation: "blink 1s step-end infinite",
+          boxShadow: "0 0 8px #00ffff",
         }}
       />
     </span>
@@ -288,22 +358,22 @@ function Terminal() {
   const finished = step >= TERMINAL_LINES.length;
 
   const lineColor = (kind: string) => {
-    if (kind === "out") return "#94a3b8";
-    if (kind === "out2") return "#64748b";
-    return "#f1f5f9";
+    if (kind === "out") return "#4ab8c0";
+    if (kind === "out2") return "#2a6a70";
+    return "#e2e8f0";
   };
 
   return (
     <div
       style={{
-        background: "rgba(4, 4, 12, 0.92)",
-        border: "1px solid rgba(255,255,255,0.07)",
+        background: "rgba(2, 0, 8, 0.95)",
+        border: "1px solid rgba(0, 255, 255, 0.18)",
         borderRadius: "12px",
         overflow: "hidden",
         fontFamily: "'Fira Code','JetBrains Mono','Courier New',monospace",
         fontSize: "0.8rem",
         boxShadow:
-          "0 28px 64px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.05)",
+          "0 0 30px rgba(0,255,255,0.07), 0 28px 64px rgba(0,0,0,0.65), inset 0 1px 0 rgba(0,255,255,0.06)",
         flex: "0 0 360px",
         maxWidth: "360px",
       }}
@@ -312,8 +382,8 @@ function Terminal() {
       <div
         style={{
           padding: "0.7rem 1rem",
-          background: "rgba(255,255,255,0.03)",
-          borderBottom: "1px solid rgba(255,255,255,0.06)",
+          background: "rgba(0, 255, 255, 0.03)",
+          borderBottom: "1px solid rgba(0, 255, 255, 0.08)",
           display: "flex",
           alignItems: "center",
           gap: "0.45rem",
@@ -322,7 +392,7 @@ function Terminal() {
         {["#ff5f56", "#ffbd2e", "#27c93f"].map((c) => (
           <span key={c} style={{ width: "10px", height: "10px", borderRadius: "50%", background: c, opacity: 0.85 }} />
         ))}
-        <span style={{ marginLeft: "0.6rem", color: "#334155", fontSize: "0.7rem", letterSpacing: "0.03em" }}>
+        <span style={{ marginLeft: "0.6rem", color: "rgba(0,255,255,0.3)", fontSize: "0.7rem", letterSpacing: "0.03em" }}>
           jmorales ~ portfolio
         </span>
       </div>
@@ -333,8 +403,8 @@ function Terminal() {
           <div key={i} style={{ marginBottom: line.kind === "cmd" ? "0.1rem" : "0.55rem", lineHeight: 1.65 }}>
             {line.kind === "cmd" ? (
               <span>
-                <span style={{ color: "#7c3aed" }}>❯ </span>
-                <span style={{ color: "#f1f5f9" }}>{line.text}</span>
+                <span style={{ color: "#00ffff", textShadow: "0 0 6px rgba(0,255,255,0.6)" }}>❯ </span>
+                <span style={{ color: "#e2e8f0" }}>{line.text}</span>
               </span>
             ) : (
               <span style={{ color: lineColor(line.kind), paddingLeft: "0.9rem" }}>
@@ -346,17 +416,18 @@ function Terminal() {
 
         {current?.kind === "cmd" && (
           <div style={{ lineHeight: 1.65 }}>
-            <span style={{ color: "#7c3aed" }}>❯ </span>
-            <span style={{ color: "#f1f5f9" }}>{current.text.slice(0, char)}</span>
+            <span style={{ color: "#00ffff", textShadow: "0 0 6px rgba(0,255,255,0.6)" }}>❯ </span>
+            <span style={{ color: "#e2e8f0" }}>{current.text.slice(0, char)}</span>
             <span
               style={{
                 display: "inline-block",
                 width: "7px",
                 height: "0.9em",
-                background: "#7c3aed",
+                background: "#00ffff",
                 verticalAlign: "text-bottom",
                 animation: "blink 1s step-end infinite",
                 marginLeft: "1px",
+                boxShadow: "0 0 6px rgba(0,255,255,0.8)",
               }}
             />
           </div>
@@ -364,16 +435,17 @@ function Terminal() {
 
         {finished && (
           <div style={{ marginTop: "0.1rem", lineHeight: 1.65 }}>
-            <span style={{ color: "#7c3aed" }}>❯ </span>
+            <span style={{ color: "#00ffff", textShadow: "0 0 6px rgba(0,255,255,0.6)" }}>❯ </span>
             <span
               style={{
                 display: "inline-block",
                 width: "7px",
                 height: "0.9em",
-                background: "#7c3aed",
+                background: "#00ffff",
                 verticalAlign: "text-bottom",
                 animation: "blink 1s step-end infinite",
                 marginLeft: "1px",
+                boxShadow: "0 0 6px rgba(0,255,255,0.8)",
               }}
             />
           </div>
@@ -409,11 +481,11 @@ function Nav() {
         alignItems: "center",
         justifyContent: "space-between",
         background: scrolled
-          ? "rgba(7,7,16,0.92)"
+          ? "rgba(3, 0, 10, 0.92)"
           : "transparent",
         backdropFilter: scrolled ? "blur(16px)" : "none",
         borderBottom: scrolled
-          ? "1px solid rgba(255,255,255,0.06)"
+          ? "1px solid rgba(0, 255, 255, 0.08)"
           : "none",
         transition: "all 0.35s ease",
       }}
@@ -422,10 +494,11 @@ function Nav() {
         style={{
           fontWeight: 700,
           fontSize: "1.1rem",
-          background: "linear-gradient(135deg,#7c3aed,#06b6d4)",
+          background: "linear-gradient(135deg, #9d00ff, #00ffff)",
           WebkitBackgroundClip: "text",
           WebkitTextFillColor: "transparent",
           backgroundClip: "text",
+          filter: "drop-shadow(0 0 8px rgba(157,0,255,0.4))",
         }}
       >
         JM
@@ -445,7 +518,7 @@ function Nav() {
             key={l}
             href={`#${l.toLowerCase()}`}
             className="nav-link"
-            style={{ color: "#94a3b8", fontSize: "0.875rem", fontWeight: 500, textDecoration: "none" }}
+            style={{ color: "#a4bbfe", fontSize: "0.875rem", fontWeight: 500, textDecoration: "none" }}
           >
             {l}
           </a>
@@ -455,13 +528,14 @@ function Nav() {
       <a
         href="mailto:john.fredy.mor@gmail.com"
         style={{
-          background: "linear-gradient(135deg,#7c3aed,#2563eb)",
+          background: "linear-gradient(135deg, #9d00ff, #7c3aed)",
           color: "#fff",
           padding: "0.45rem 1.1rem",
           borderRadius: "6px",
           fontSize: "0.8rem",
           fontWeight: 600,
           textDecoration: "none",
+          boxShadow: "0 0 14px rgba(157,0,255,0.35)",
         }}
         className="hidden-mobile"
       >
@@ -511,11 +585,12 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
         style={{
           width: "32px",
           height: "2px",
-          background: "linear-gradient(90deg,#7c3aed,#06b6d4)",
+          background: "linear-gradient(90deg, #9d00ff, #00ffff)",
           borderRadius: "2px",
+          boxShadow: "0 0 8px rgba(0,255,255,0.5)",
         }}
       />
-      <span style={{ color: "#7c3aed", fontSize: "0.8rem", fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase" }}>
+      <span style={{ color: "#00ffff", fontSize: "0.8rem", fontWeight: 600, letterSpacing: "0.12em", textTransform: "uppercase", textShadow: "0 0 8px rgba(0,255,255,0.4)" }}>
         {children}
       </span>
     </div>
@@ -529,690 +604,708 @@ export default function Portfolio() {
 
   return (
     <>
-      <Nav />
+      <StarField />
 
-      {/* ── Hero ─────────────────────────────────────────────── */}
-      <div
-        id="about"
-        style={{ position: "relative", overflow: "hidden", minHeight: "100vh" }}
-        className="grid-bg"
-      >
-        {/* Orbs */}
-        <div
-          className="orb"
-          style={{
-            position: "absolute",
-            top: "-100px",
-            right: "-100px",
-            width: "600px",
-            height: "600px",
-            background: "radial-gradient(circle, rgba(124,58,237,0.25) 0%, transparent 70%)",
-            animationDelay: "0s",
-          }}
-        />
-        <div
-          className="orb"
-          style={{
-            position: "absolute",
-            bottom: "-80px",
-            left: "-80px",
-            width: "500px",
-            height: "500px",
-            background: "radial-gradient(circle, rgba(6,182,212,0.18) 0%, transparent 70%)",
-            animationDelay: "2s",
-          }}
-        />
+      <div style={{ position: "relative", zIndex: 1 }}>
+        <Nav />
 
+        {/* ── Hero ─────────────────────────────────────────────── */}
         <div
-          style={{
-            maxWidth: "1100px",
-            margin: "0 auto",
-            padding: "180px 2rem 100px",
-            display: "flex",
-            alignItems: "center",
-            gap: "4rem",
-            flexWrap: "wrap",
-          }}
+          id="about"
+          style={{ position: "relative", overflow: "hidden", minHeight: "100vh" }}
+          className="grid-bg"
         >
-          {/* Text */}
-          <div style={{ flex: "1 1 500px" }}>
-            <div
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "0.5rem",
-                background: "rgba(124,58,237,0.12)",
-                border: "1px solid rgba(124,58,237,0.25)",
-                borderRadius: "100px",
-                padding: "0.3rem 1rem",
-                marginBottom: "1.5rem",
-              }}
-            >
-              <span style={{ width: "8px", height: "8px", background: "#22c55e", borderRadius: "50%", animation: "pulse-slow 2s infinite" }} />
-              <span style={{ fontSize: "0.78rem", color: "#a78bfa", fontWeight: 600 }}>Available for hire</span>
-            </div>
-
-            <h1
-              style={{
-                fontSize: "clamp(2.5rem, 6vw, 4rem)",
-                fontWeight: 800,
-                lineHeight: 1.1,
-                marginBottom: "0.5rem",
-                color: "#f1f5f9",
-              }}
-            >
-              John Fredy Morales
-            </h1>
-            <h2
-              style={{
-                fontSize: "clamp(1.4rem, 3vw, 2rem)",
-                fontWeight: 700,
-                marginBottom: "1.5rem",
-                minHeight: "2.5rem",
-              }}
-            >
-              <span className="text-gradient">
-                <Typewriter
-                  texts={[
-                    "AI Developer",
-                    "Full-Stack Engineer",
-                  ]}
-                />
-              </span>
-            </h2>
-
-            <p
-              style={{
-                fontSize: "1.05rem",
-                color: "#94a3b8",
-                lineHeight: 1.8,
-                maxWidth: "560px",
-                marginBottom: "2.5rem",
-              }}
-            >
-              Senior developer from{" "}
-              <span style={{ color: "#a78bfa" }}>Medellín, Colombia</span>{" "}
-              with 8+ years building scalable, high-performance applications
-              across Angular, Node.js, Java, .Net and Go. Now specializing in{" "}
-              <span style={{ color: "#22d3ee" }}>AI systems</span> — RAG
-              pipelines, autonomous agents, and full-stack AI apps powered by{" "}
-              <span style={{ color: "#a78bfa" }}>Claude API</span>.
-            </p>
-
-            <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap" }}>
-              <a
-                href="#projects"
-                style={{
-                  background: "linear-gradient(135deg,#7c3aed,#2563eb)",
-                  color: "#fff",
-                  padding: "0.8rem 1.8rem",
-                  borderRadius: "8px",
-                  fontWeight: 700,
-                  textDecoration: "none",
-                  fontSize: "0.95rem",
-                  transition: "opacity 0.2s",
-                }}
-              >
-                View Projects
-              </a>
-              <a
-                href="mailto:john.fredy.mor@gmail.com"
-                style={{
-                  background: "rgba(255,255,255,0.05)",
-                  border: "1px solid rgba(255,255,255,0.12)",
-                  color: "#f1f5f9",
-                  padding: "0.8rem 1.8rem",
-                  borderRadius: "8px",
-                  fontWeight: 600,
-                  textDecoration: "none",
-                  fontSize: "0.95rem",
-                  transition: "all 0.2s",
-                }}
-              >
-                Get in touch
-              </a>
-            </div>
-
-            {/* Stats */}
-            <div
-              style={{
-                display: "flex",
-                gap: "2.5rem",
-                marginTop: "3rem",
-                paddingTop: "2rem",
-                borderTop: "1px solid rgba(255,255,255,0.06)",
-              }}
-            >
-              {[
-                { to: 8, suffix: "+", label: "Years experience" },
-                { to: 100, suffix: "%", label: "Remote-ready" },
-              ].map((s) => (
-                <div key={s.label}>
-                  <div
-                    style={{
-                      fontSize: "1.7rem",
-                      fontWeight: 800,
-                      background: "linear-gradient(135deg,#7c3aed,#06b6d4)",
-                      WebkitBackgroundClip: "text",
-                      WebkitTextFillColor: "transparent",
-                      backgroundClip: "text",
-                    }}
-                  >
-                    <Counter to={s.to} suffix={s.suffix} />
-                  </div>
-                  <div style={{ fontSize: "0.78rem", color: "#64748b", marginTop: "2px" }}>{s.label}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Right column: avatar + terminal */}
-          <div style={{ flex: "0 0 360px", display: "flex", flexDirection: "column", alignItems: "center", gap: "1.5rem" }}>
-            {/* Photo circle */}
-            <div
-              style={{
-                width: "125px",
-                height: "120px",
-                borderRadius: "50%",
-                background: "linear-gradient(135deg,rgba(124,58,237,0.15),rgba(6,182,212,0.15))",
-                border: "2px solid rgba(124,58,237,0.35)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                overflow: "hidden",
-                flexShrink: 0,
-                boxShadow: "0 0 0 4px rgba(124,58,237,0.08)",
-              }}
-            >
-              {/* Replace the src below with your photo path, e.g. src="/photo.jpg" */}
-              <img src="/foto.png" alt="John Fredy Morales" style={{ width: "100%", height: "100%", objectFit: "fill" }} />
-            </div>
-            <Terminal />
-          </div>
-        </div>
-      </div>
-
-      {/* ── Skills ───────────────────────────────────────────── */}
-      <div style={{ background: "rgba(255,255,255,0.02)", borderTop: "1px solid rgba(255,255,255,0.05)", borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
-        <Section id="skills">
-          <div className="reveal">
-            <SectionLabel>Tech Stack</SectionLabel>
-            <h2
-              style={{
-                fontSize: "clamp(1.8rem, 4vw, 2.5rem)",
-                fontWeight: 800,
-                marginBottom: "0.75rem",
-                color: "#f1f5f9",
-              }}
-            >
-              Skills &amp; Tools
-            </h2>
-            <p style={{ color: "#64748b", marginBottom: "3rem", maxWidth: "520px" }}>
-              Full-stack expertise meets AI specialization. I bridge the gap between engineering and AI.
-            </p>
-          </div>
-
-          {Object.entries(SKILLS).map(([category, items], gi) => (
-            <div key={category} className="reveal" style={{ marginBottom: "2.5rem", transitionDelay: `${gi * 0.1}s` }}>
-              <h3
-                style={{
-                  fontSize: "0.8rem",
-                  fontWeight: 700,
-                  color: "#7c3aed",
-                  letterSpacing: "0.08em",
-                  textTransform: "uppercase",
-                  marginBottom: "1rem",
-                }}
-              >
-                {category}
-              </h3>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "0.6rem" }}>
-                {items.map((skill) => (
-                  <span
-                    key={skill}
-                    className="skill-tag"
-                    style={{
-                      padding: "0.35rem 0.9rem",
-                      borderRadius: "6px",
-                      border: "1px solid rgba(255,255,255,0.08)",
-                      background: "rgba(255,255,255,0.03)",
-                      fontSize: "0.82rem",
-                      color: "#cbd5e1",
-                      cursor: "default",
-                    }}
-                  >
-                    {skill}
-                  </span>
-                ))}
-              </div>
-            </div>
-          ))}
-        </Section>
-      </div>
-
-      {/* ── Projects ─────────────────────────────────────────── */}
-      <Section id="projects">
-        <div className="reveal">
-          <SectionLabel>Work</SectionLabel>
-          <h2
+          {/* Orbs */}
+          <div
+            className="orb"
             style={{
-              fontSize: "clamp(1.8rem, 4vw, 2.5rem)",
-              fontWeight: 800,
-              marginBottom: "0.75rem",
-              color: "#f1f5f9",
+              position: "absolute",
+              top: "-100px",
+              right: "-100px",
+              width: "600px",
+              height: "600px",
+              background: "radial-gradient(circle, rgba(157,0,255,0.18) 0%, transparent 70%)",
+              animationDelay: "0s",
+            }}
+          />
+          <div
+            className="orb"
+            style={{
+              position: "absolute",
+              bottom: "-80px",
+              left: "-80px",
+              width: "500px",
+              height: "500px",
+              background: "radial-gradient(circle, rgba(0,255,255,0.12) 0%, transparent 70%)",
+              animationDelay: "2s",
+            }}
+          />
+
+          <div
+            style={{
+              maxWidth: "1100px",
+              margin: "0 auto",
+              padding: "180px 2rem 100px",
+              display: "flex",
+              alignItems: "center",
+              gap: "4rem",
+              flexWrap: "wrap",
             }}
           >
-            AI Projects
-          </h2>
-          <p style={{ color: "#64748b", marginBottom: "3rem", maxWidth: "520px" }}>
-            Four production-grade AI systems built during an intensive 12-week AI developer curriculum.
-          </p>
-        </div>
+            {/* Text */}
+            <div style={{ flex: "1 1 500px" }}>
+              <div
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "0.5rem",
+                  background: "rgba(0, 255, 255, 0.07)",
+                  border: "1px solid rgba(0, 255, 255, 0.2)",
+                  borderRadius: "100px",
+                  padding: "0.3rem 1rem",
+                  marginBottom: "1.5rem",
+                  boxShadow: "0 0 12px rgba(0,255,255,0.08)",
+                }}
+              >
+                <span style={{ width: "8px", height: "8px", background: "#22c55e", borderRadius: "50%", animation: "pulse-slow 2s infinite", boxShadow: "0 0 6px #22c55e" }} />
+                <span style={{ fontSize: "0.78rem", color: "#00ffff", fontWeight: 600 }}>Available for hire</span>
+              </div>
 
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 480px), 1fr))",
-            gap: "1.5rem",
-          }}
-        >
-          {PROJECTS.map((p, i) => (
-            <div
-              key={p.title}
-              className="card-glass reveal"
-              style={{
-                borderRadius: "16px",
-                padding: "2rem",
-                transitionDelay: `${i * 0.08}s`,
-              }}
-            >
-              {/* Header */}
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "1rem" }}>
-                <span
+              <h1
+                style={{
+                  fontSize: "clamp(2.5rem, 6vw, 4rem)",
+                  fontWeight: 800,
+                  lineHeight: 1.1,
+                  marginBottom: "0.5rem",
+                  color: "#e2e8f0",
+                  textShadow: "0 0 40px rgba(157,0,255,0.2)",
+                }}
+              >
+                John Fredy Morales
+              </h1>
+              <h2
+                style={{
+                  fontSize: "clamp(1.4rem, 3vw, 2rem)",
+                  fontWeight: 700,
+                  marginBottom: "1.5rem",
+                  minHeight: "2.5rem",
+                }}
+              >
+                <span className="text-gradient">
+                  <Typewriter
+                    texts={[
+                      "AI Developer",
+                      "Full-Stack Engineer",
+                    ]}
+                  />
+                </span>
+              </h2>
+
+              <p
+                style={{
+                  fontSize: "1.05rem",
+                  color: "#a4bbfe",
+                  lineHeight: 1.8,
+                  maxWidth: "560px",
+                  marginBottom: "2.5rem",
+                }}
+              >
+                Senior developer from{" "}
+                <span style={{ color: "#cc88ff" }}>Medellín, Colombia</span>{" "}
+                with 8+ years building scalable, high-performance applications
+                across Angular, Node.js, Java, .Net and Go. Now specializing in{" "}
+                <span style={{ color: "#00ffff" }}>AI systems</span> — RAG
+                pipelines, autonomous agents, and full-stack AI apps powered by{" "}
+                <span style={{ color: "#cc88ff" }}>Claude API</span>.
+              </p>
+
+              <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap" }}>
+                <a
+                  href="#projects"
                   style={{
-                    background: `${p.tagColor}20`,
-                    border: `1px solid ${p.tagColor}40`,
-                    color: p.tagColor,
-                    padding: "0.25rem 0.7rem",
-                    borderRadius: "100px",
-                    fontSize: "0.72rem",
+                    background: "linear-gradient(135deg, #9d00ff, #00aacc)",
+                    color: "#fff",
+                    padding: "0.8rem 1.8rem",
+                    borderRadius: "8px",
                     fontWeight: 700,
+                    textDecoration: "none",
+                    fontSize: "0.95rem",
+                    boxShadow: "0 0 20px rgba(157,0,255,0.4)",
+                    transition: "box-shadow 0.2s",
                   }}
                 >
-                  {p.tag}
-                </span>
-                <div style={{ display: "flex", gap: "0.75rem" }}>
-                  <a
-                    href={p.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    title="GitHub"
-                    style={{ color: "#475569", fontSize: "1.1rem", textDecoration: "none" }}
-                  >
-                    ↗
-                  </a>
-                </div>
+                  View Projects
+                </a>
+                <a
+                  href="mailto:john.fredy.mor@gmail.com"
+                  style={{
+                    background: "rgba(0, 255, 255, 0.04)",
+                    border: "1px solid rgba(0, 255, 255, 0.2)",
+                    color: "#e2e8f0",
+                    padding: "0.8rem 1.8rem",
+                    borderRadius: "8px",
+                    fontWeight: 600,
+                    textDecoration: "none",
+                    fontSize: "0.95rem",
+                    transition: "all 0.2s",
+                  }}
+                >
+                  Get in touch
+                </a>
               </div>
 
-              <h3 style={{ fontWeight: 700, fontSize: "1.15rem", color: "#f1f5f9", marginBottom: "0.75rem" }}>
-                {p.title}
-              </h3>
-              <p style={{ color: "#64748b", fontSize: "0.88rem", lineHeight: 1.7, marginBottom: "1.5rem" }}>
-                {p.description}
-              </p>
-
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>
-                {p.tech.map((t) => (
-                  <span
-                    key={t}
-                    style={{
-                      background: "rgba(124,58,237,0.08)",
-                      border: "1px solid rgba(124,58,237,0.2)",
-                      color: "#a78bfa",
-                      padding: "0.2rem 0.65rem",
-                      borderRadius: "4px",
-                      fontSize: "0.75rem",
-                      fontWeight: 500,
-                    }}
-                  >
-                    {t}
-                  </span>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      </Section>
-
-      {/* ── Real-World Products ──────────────────────────────── */}
-      <div style={{ background: "rgba(255,255,255,0.02)", borderTop: "1px solid rgba(255,255,255,0.05)", borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
-        <Section id="production">
-          <div className="reveal">
-            <SectionLabel>Production</SectionLabel>
-            <h2 style={{ fontSize: "clamp(1.8rem, 4vw, 2.5rem)", fontWeight: 800, marginBottom: "0.75rem", color: "#f1f5f9" }}>
-              Real-World Products
-            </h2>
-            <p style={{ color: "#64748b", marginBottom: "3rem", maxWidth: "520px" }}>
-              Commercial products I helped build and scale in production — serving real customers across multiple countries.
-            </p>
-          </div>
-
-          {REAL_PROJECTS.map((p, i) => (
-            <div
-              key={p.title}
-              className="card-glass reveal"
-              style={{ borderRadius: "16px", padding: "2.5rem", transitionDelay: `${i * 0.08}s`, marginBottom: "1.5rem" }}
-            >
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "1rem", marginBottom: "1.25rem" }}>
-                <div>
-                  <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "0.4rem" }}>
-                    <h3 style={{ fontWeight: 800, fontSize: "1.25rem", color: "#f1f5f9" }}>{p.title}</h3>
-                    <a
-                      href={p.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
+              {/* Stats */}
+              <div
+                style={{
+                  display: "flex",
+                  gap: "2.5rem",
+                  marginTop: "3rem",
+                  paddingTop: "2rem",
+                  borderTop: "1px solid rgba(0, 255, 255, 0.08)",
+                }}
+              >
+                {[
+                  { to: 8, suffix: "+", label: "Years experience" },
+                  { to: 100, suffix: "%", label: "Remote-ready" },
+                ].map((s) => (
+                  <div key={s.label}>
+                    <div
                       style={{
-                        background: "rgba(6,182,212,0.12)",
-                        border: "1px solid rgba(6,182,212,0.25)",
-                        color: "#22d3ee",
-                        padding: "0.2rem 0.65rem",
-                        borderRadius: "100px",
-                        fontSize: "0.72rem",
-                        fontWeight: 700,
-                        textDecoration: "none",
+                        fontSize: "1.7rem",
+                        fontWeight: 800,
+                        background: "linear-gradient(135deg, #9d00ff, #00ffff)",
+                        WebkitBackgroundClip: "text",
+                        WebkitTextFillColor: "transparent",
+                        backgroundClip: "text",
+                        filter: "drop-shadow(0 0 8px rgba(157,0,255,0.4))",
                       }}
                     >
-                      Live ↗
-                    </a>
+                      <Counter to={s.to} suffix={s.suffix} />
+                    </div>
+                    <div style={{ fontSize: "0.78rem", color: "#8a9ab7", marginTop: "2px" }}>{s.label}</div>
                   </div>
-                  <p style={{ color: "#7c3aed", fontSize: "0.85rem", fontWeight: 600 }}>{p.tagline}</p>
-                </div>
-                <div style={{ textAlign: "right" }}>
-                  <div style={{ color: "#475569", fontSize: "0.78rem", fontWeight: 500 }}>{p.period}</div>
-                  <div style={{ color: "#64748b", fontSize: "0.75rem", marginTop: "2px" }}>{p.role}</div>
-                </div>
-              </div>
-
-              <p style={{ color: "#94a3b8", fontSize: "0.9rem", lineHeight: 1.75, marginBottom: "1.5rem" }}>
-                {p.description}
-              </p>
-
-              <div style={{ marginBottom: "1.5rem" }}>
-                {p.highlights.map((h) => (
-                  <div key={h} style={{ display: "flex", alignItems: "flex-start", gap: "0.6rem", marginBottom: "0.5rem" }}>
-                    <span style={{ color: "#7c3aed", marginTop: "2px", flexShrink: 0 }}>▸</span>
-                    <span style={{ color: "#64748b", fontSize: "0.85rem", lineHeight: 1.6 }}>{h}</span>
-                  </div>
-                ))}
-              </div>
-
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>
-                {p.tech.map((t) => (
-                  <span
-                    key={t}
-                    style={{
-                      background: "rgba(124,58,237,0.08)",
-                      border: "1px solid rgba(124,58,237,0.2)",
-                      color: "#a78bfa",
-                      padding: "0.2rem 0.65rem",
-                      borderRadius: "4px",
-                      fontSize: "0.75rem",
-                      fontWeight: 500,
-                    }}
-                  >
-                    {t}
-                  </span>
                 ))}
               </div>
             </div>
-          ))}
-        </Section>
-      </div>
 
-      {/* ── Experience ───────────────────────────────────────── */}
-      <div style={{ background: "rgba(255,255,255,0.02)", borderTop: "1px solid rgba(255,255,255,0.05)", borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
-        <Section id="experience">
+            {/* Right column: avatar + terminal */}
+            <div style={{ flex: "0 0 360px", display: "flex", flexDirection: "column", alignItems: "center", gap: "1.5rem" }}>
+              {/* Photo circle */}
+              <div
+                style={{
+                  width: "125px",
+                  height: "120px",
+                  borderRadius: "50%",
+                  background: "linear-gradient(135deg, rgba(157,0,255,0.15), rgba(0,255,255,0.15))",
+                  border: "2px solid rgba(0, 255, 255, 0.45)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  overflow: "hidden",
+                  flexShrink: 0,
+                  boxShadow: "0 0 0 4px rgba(0,255,255,0.06), 0 0 28px rgba(0,255,255,0.18)",
+                }}
+              >
+                <img src="/foto.png" alt="John Fredy Morales" style={{ width: "100%", height: "100%", objectFit: "fill" }} />
+              </div>
+              <Terminal />
+            </div>
+          </div>
+        </div>
+
+        {/* ── Skills ───────────────────────────────────────────── */}
+        <div style={{ background: "rgba(0,255,255,0.015)", borderTop: "1px solid rgba(0,255,255,0.06)", borderBottom: "1px solid rgba(0,255,255,0.06)" }}>
+          <Section id="skills">
+            <div className="reveal">
+              <SectionLabel>Tech Stack</SectionLabel>
+              <h2
+                style={{
+                  fontSize: "clamp(1.8rem, 4vw, 2.5rem)",
+                  fontWeight: 800,
+                  marginBottom: "0.75rem",
+                  color: "#e2e8f0",
+                  textShadow: "0 0 30px rgba(157,0,255,0.15)",
+                }}
+              >
+                Skills &amp; Tools
+              </h2>
+              <p style={{ color: "#8a9ab7", marginBottom: "3rem", maxWidth: "520px" }}>
+                Full-stack expertise meets AI specialization. I bridge the gap between engineering and AI.
+              </p>
+            </div>
+
+            {Object.entries(SKILLS).map(([category, items], gi) => (
+              <div key={category} className="reveal" style={{ marginBottom: "2.5rem", transitionDelay: `${gi * 0.1}s` }}>
+                <h3
+                  style={{
+                    fontSize: "0.8rem",
+                    fontWeight: 700,
+                    color: "#00ffff",
+                    letterSpacing: "0.1em",
+                    textTransform: "uppercase",
+                    marginBottom: "1rem",
+                    textShadow: "0 0 8px rgba(0,255,255,0.4)",
+                  }}
+                >
+                  {category}
+                </h3>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "0.6rem" }}>
+                  {items.map((skill) => (
+                    <span
+                      key={skill}
+                      className="skill-tag"
+                      style={{
+                        padding: "0.35rem 0.9rem",
+                        borderRadius: "6px",
+                        border: "1px solid rgba(0, 255, 255, 0.1)",
+                        background: "rgba(0, 255, 255, 0.03)",
+                        fontSize: "0.82rem",
+                        color: "#a4bbfe",
+                        cursor: "default",
+                      }}
+                    >
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </Section>
+        </div>
+
+        {/* ── Projects ─────────────────────────────────────────── */}
+        <Section id="projects">
           <div className="reveal">
-            <SectionLabel>Career</SectionLabel>
+            <SectionLabel>Work</SectionLabel>
             <h2
               style={{
                 fontSize: "clamp(1.8rem, 4vw, 2.5rem)",
                 fontWeight: 800,
                 marginBottom: "0.75rem",
-                color: "#f1f5f9",
+                color: "#e2e8f0",
+                textShadow: "0 0 30px rgba(157,0,255,0.15)",
               }}
             >
-              Experience
+              AI Projects
             </h2>
-            <p style={{ color: "#64748b", marginBottom: "3rem", maxWidth: "520px" }}>
-              8+ years of shipping production software across the full stack.
+            <p style={{ color: "#8a9ab7", marginBottom: "3rem", maxWidth: "520px" }}>
+              Four production-grade AI systems built during an intensive 12-week AI developer curriculum.
             </p>
           </div>
 
-          <div style={{ position: "relative", paddingLeft: "2rem" }}>
-            {/* Timeline line */}
-            <div
-              style={{
-                position: "absolute",
-                left: "0",
-                top: "0",
-                bottom: "0",
-                width: "2px",
-                background: "linear-gradient(180deg,#7c3aed,#06b6d4,transparent)",
-                borderRadius: "2px",
-              }}
-            />
-
-            {EXPERIENCE.map((e, i) => (
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 480px), 1fr))",
+              gap: "1.5rem",
+            }}
+          >
+            {PROJECTS.map((p, i) => (
               <div
-                key={e.role}
-                className="reveal"
+                key={p.title}
+                className="card-glass reveal"
                 style={{
-                  position: "relative",
-                  marginBottom: "3rem",
-                  transitionDelay: `${i * 0.1}s`,
+                  borderRadius: "16px",
+                  padding: "2rem",
+                  transitionDelay: `${i * 0.08}s`,
                 }}
               >
-                {/* Dot */}
-                <div
-                  style={{
-                    position: "absolute",
-                    left: "-2.35rem",
-                    top: "4px",
-                    width: "14px",
-                    height: "14px",
-                    borderRadius: e.type === "education" ? "3px" : "50%",
-                    background: e.current
-                      ? "linear-gradient(135deg,#7c3aed,#06b6d4)"
-                      : e.type === "education"
-                      ? "#0f172a"
-                      : "#1e293b",
-                    border: "2px solid " + (e.current ? "#7c3aed" : e.type === "education" ? "#06b6d4" : "#334155"),
-                  }}
-                />
-
-                <div style={{ display: "flex", alignItems: "flex-start", gap: "1.5rem", flexWrap: "wrap" }}>
-                  <div style={{ flex: "1 1 300px" }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", flexWrap: "wrap", marginBottom: "0.3rem" }}>
-                      <h3 style={{ fontWeight: 700, fontSize: "1.05rem", color: "#f1f5f9" }}>
-                        {e.role}
-                      </h3>
-                      {e.current && (
-                        <span
-                          style={{
-                            background: "rgba(124,58,237,0.15)",
-                            border: "1px solid rgba(124,58,237,0.3)",
-                            color: "#a78bfa",
-                            padding: "0.15rem 0.6rem",
-                            borderRadius: "100px",
-                            fontSize: "0.7rem",
-                            fontWeight: 700,
-                          }}
-                        >
-                          Current
-                        </span>
-                      )}
-                      {e.type === "education" && (
-                        <span
-                          style={{
-                            background: "rgba(6,182,212,0.1)",
-                            border: "1px solid rgba(6,182,212,0.25)",
-                            color: "#22d3ee",
-                            padding: "0.15rem 0.6rem",
-                            borderRadius: "100px",
-                            fontSize: "0.7rem",
-                            fontWeight: 700,
-                          }}
-                        >
-                          Education
-                        </span>
-                      )}
-                    </div>
-                    <div style={{ color: "#7c3aed", fontSize: "0.85rem", fontWeight: 600, marginBottom: "0.6rem" }}>
-                      {e.company}
-                    </div>
-                    <p style={{ color: "#64748b", fontSize: "0.88rem", lineHeight: 1.7, maxWidth: "620px" }}>
-                      {e.description}
-                    </p>
-                  </div>
-                  <div
+                {/* Header */}
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "1rem" }}>
+                  <span
                     style={{
-                      color: "#475569",
-                      fontSize: "0.8rem",
-                      fontWeight: 500,
-                      whiteSpace: "nowrap",
-                      paddingTop: "4px",
+                      background: `${p.tagColor}18`,
+                      border: `1px solid ${p.tagColor}40`,
+                      color: p.tagColor,
+                      padding: "0.25rem 0.7rem",
+                      borderRadius: "100px",
+                      fontSize: "0.72rem",
+                      fontWeight: 700,
+                      boxShadow: `0 0 10px ${p.tagColor}25`,
                     }}
                   >
-                    {e.period}
+                    {p.tag}
+                  </span>
+                  <div style={{ display: "flex", gap: "0.75rem" }}>
+                    <a
+                      href={p.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="GitHub"
+                      style={{ color: "#8a9ab7", fontSize: "1.1rem", textDecoration: "none" }}
+                    >
+                      ↗
+                    </a>
                   </div>
+                </div>
+
+                <h3 style={{ fontWeight: 700, fontSize: "1.15rem", color: "#e2e8f0", marginBottom: "0.75rem" }}>
+                  {p.title}
+                </h3>
+                <p style={{ color: "#8a9ab7", fontSize: "0.88rem", lineHeight: 1.7, marginBottom: "1.5rem" }}>
+                  {p.description}
+                </p>
+
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>
+                  {p.tech.map((t) => (
+                    <span
+                      key={t}
+                      style={{
+                        background: "rgba(157,0,255,0.08)",
+                        border: "1px solid rgba(157,0,255,0.2)",
+                        color: "#cc88ff",
+                        padding: "0.2rem 0.65rem",
+                        borderRadius: "4px",
+                        fontSize: "0.75rem",
+                        fontWeight: 500,
+                      }}
+                    >
+                      {t}
+                    </span>
+                  ))}
                 </div>
               </div>
             ))}
           </div>
         </Section>
-      </div>
 
-      {/* ── Contact ──────────────────────────────────────────── */}
-      <Section id="contact">
-        <div
-          className="reveal"
-          style={{
-            textAlign: "center",
-            maxWidth: "640px",
-            margin: "0 auto",
-          }}
-        >
-          <SectionLabel>Contact</SectionLabel>
-          <h2
+        {/* ── Real-World Products ──────────────────────────────── */}
+        <div style={{ background: "rgba(0,255,255,0.015)", borderTop: "1px solid rgba(0,255,255,0.06)", borderBottom: "1px solid rgba(0,255,255,0.06)" }}>
+          <Section id="production">
+            <div className="reveal">
+              <SectionLabel>Production</SectionLabel>
+              <h2 style={{ fontSize: "clamp(1.8rem, 4vw, 2.5rem)", fontWeight: 800, marginBottom: "0.75rem", color: "#e2e8f0", textShadow: "0 0 30px rgba(157,0,255,0.15)" }}>
+                Real-World Products
+              </h2>
+              <p style={{ color: "#8a9ab7", marginBottom: "3rem", maxWidth: "520px" }}>
+                Commercial products I helped build and scale in production — serving real customers across multiple countries.
+              </p>
+            </div>
+
+            {REAL_PROJECTS.map((p, i) => (
+              <div
+                key={p.title}
+                className="card-glass reveal"
+                style={{ borderRadius: "16px", padding: "2.5rem", transitionDelay: `${i * 0.08}s`, marginBottom: "1.5rem" }}
+              >
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "1rem", marginBottom: "1.25rem" }}>
+                  <div>
+                    <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "0.4rem" }}>
+                      <h3 style={{ fontWeight: 800, fontSize: "1.25rem", color: "#e2e8f0" }}>{p.title}</h3>
+                      <a
+                        href={p.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{
+                          background: "rgba(0, 255, 255, 0.08)",
+                          border: "1px solid rgba(0, 255, 255, 0.22)",
+                          color: "#00ffff",
+                          padding: "0.2rem 0.65rem",
+                          borderRadius: "100px",
+                          fontSize: "0.72rem",
+                          fontWeight: 700,
+                          textDecoration: "none",
+                          textShadow: "0 0 6px rgba(0,255,255,0.4)",
+                        }}
+                      >
+                        Live ↗
+                      </a>
+                    </div>
+                    <p style={{ color: "#9d00ff", fontSize: "0.85rem", fontWeight: 600 }}>{p.tagline}</p>
+                  </div>
+                  <div style={{ textAlign: "right" }}>
+                    <div style={{ color: "#8a9ab7", fontSize: "0.78rem", fontWeight: 500 }}>{p.period}</div>
+                    <div style={{ color: "#8a9ab7", fontSize: "0.75rem", marginTop: "2px" }}>{p.role}</div>
+                  </div>
+                </div>
+
+                <p style={{ color: "#a4bbfe", fontSize: "0.9rem", lineHeight: 1.75, marginBottom: "1.5rem" }}>
+                  {p.description}
+                </p>
+
+                <div style={{ marginBottom: "1.5rem" }}>
+                  {p.highlights.map((h) => (
+                    <div key={h} style={{ display: "flex", alignItems: "flex-start", gap: "0.6rem", marginBottom: "0.5rem" }}>
+                      <span style={{ color: "#00ffff", marginTop: "2px", flexShrink: 0, textShadow: "0 0 6px rgba(0,255,255,0.5)" }}>▸</span>
+                      <span style={{ color: "#8a9ab7", fontSize: "0.85rem", lineHeight: 1.6 }}>{h}</span>
+                    </div>
+                  ))}
+                </div>
+
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>
+                  {p.tech.map((t) => (
+                    <span
+                      key={t}
+                      style={{
+                        background: "rgba(157,0,255,0.08)",
+                        border: "1px solid rgba(157,0,255,0.2)",
+                        color: "#cc88ff",
+                        padding: "0.2rem 0.65rem",
+                        borderRadius: "4px",
+                        fontSize: "0.75rem",
+                        fontWeight: 500,
+                      }}
+                    >
+                      {t}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </Section>
+        </div>
+
+        {/* ── Experience ───────────────────────────────────────── */}
+        <div style={{ background: "rgba(0,255,255,0.015)", borderTop: "1px solid rgba(0,255,255,0.06)", borderBottom: "1px solid rgba(0,255,255,0.06)" }}>
+          <Section id="experience">
+            <div className="reveal">
+              <SectionLabel>Career</SectionLabel>
+              <h2
+                style={{
+                  fontSize: "clamp(1.8rem, 4vw, 2.5rem)",
+                  fontWeight: 800,
+                  marginBottom: "0.75rem",
+                  color: "#e2e8f0",
+                  textShadow: "0 0 30px rgba(157,0,255,0.15)",
+                }}
+              >
+                Experience
+              </h2>
+              <p style={{ color: "#8a9ab7", marginBottom: "3rem", maxWidth: "520px" }}>
+                8+ years of shipping production software across the full stack.
+              </p>
+            </div>
+
+            <div style={{ position: "relative", paddingLeft: "2rem" }}>
+              {/* Timeline line */}
+              <div
+                style={{
+                  position: "absolute",
+                  left: "0",
+                  top: "0",
+                  bottom: "0",
+                  width: "2px",
+                  background: "linear-gradient(180deg, #9d00ff, #00ffff, transparent)",
+                  borderRadius: "2px",
+                  boxShadow: "0 0 8px rgba(157,0,255,0.3)",
+                }}
+              />
+
+              {EXPERIENCE.map((e, i) => (
+                <div
+                  key={e.role}
+                  className="reveal"
+                  style={{
+                    position: "relative",
+                    marginBottom: "3rem",
+                    transitionDelay: `${i * 0.1}s`,
+                  }}
+                >
+                  {/* Dot */}
+                  <div
+                    style={{
+                      position: "absolute",
+                      left: "-2.35rem",
+                      top: "4px",
+                      width: "14px",
+                      height: "14px",
+                      borderRadius: e.type === "education" ? "3px" : "50%",
+                      background: e.current
+                        ? "linear-gradient(135deg, #9d00ff, #00ffff)"
+                        : e.type === "education"
+                        ? "#03000a"
+                        : "#0a0518",
+                      border: "2px solid " + (e.current ? "#00ffff" : e.type === "education" ? "#9d00ff" : "#2a1a4a"),
+                      boxShadow: e.current ? "0 0 10px rgba(0,255,255,0.5)" : "none",
+                    }}
+                  />
+
+                  <div style={{ display: "flex", alignItems: "flex-start", gap: "1.5rem", flexWrap: "wrap" }}>
+                    <div style={{ flex: "1 1 300px" }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", flexWrap: "wrap", marginBottom: "0.3rem" }}>
+                        <h3 style={{ fontWeight: 700, fontSize: "1.05rem", color: "#e2e8f0" }}>
+                          {e.role}
+                        </h3>
+                        {e.current && (
+                          <span
+                            style={{
+                              background: "rgba(0,255,255,0.08)",
+                              border: "1px solid rgba(0,255,255,0.25)",
+                              color: "#00ffff",
+                              padding: "0.15rem 0.6rem",
+                              borderRadius: "100px",
+                              fontSize: "0.7rem",
+                              fontWeight: 700,
+                              textShadow: "0 0 6px rgba(0,255,255,0.4)",
+                            }}
+                          >
+                            Current
+                          </span>
+                        )}
+                        {e.type === "education" && (
+                          <span
+                            style={{
+                              background: "rgba(157,0,255,0.1)",
+                              border: "1px solid rgba(157,0,255,0.25)",
+                              color: "#cc88ff",
+                              padding: "0.15rem 0.6rem",
+                              borderRadius: "100px",
+                              fontSize: "0.7rem",
+                              fontWeight: 700,
+                            }}
+                          >
+                            Education
+                          </span>
+                        )}
+                      </div>
+                      <div style={{ color: "#00ffff", fontSize: "0.85rem", fontWeight: 600, marginBottom: "0.6rem", textShadow: "0 0 6px rgba(0,255,255,0.3)" }}>
+                        {e.company}
+                      </div>
+                      <p style={{ color: "#8a9ab7", fontSize: "0.88rem", lineHeight: 1.7, maxWidth: "620px" }}>
+                        {e.description}
+                      </p>
+                    </div>
+                    <div
+                      style={{
+                        color: "#8a9ab7",
+                        fontSize: "0.8rem",
+                        fontWeight: 500,
+                        whiteSpace: "nowrap",
+                        paddingTop: "4px",
+                      }}
+                    >
+                      {e.period}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Section>
+        </div>
+
+        {/* ── Contact ──────────────────────────────────────────── */}
+        <Section id="contact">
+          <div
+            className="reveal"
             style={{
-              fontSize: "clamp(2rem, 5vw, 3rem)",
-              fontWeight: 800,
-              marginBottom: "1rem",
-              color: "#f1f5f9",
+              textAlign: "center",
+              maxWidth: "640px",
+              margin: "0 auto",
             }}
           >
-            Let&apos;s build something
-            <br />
-            <span className="text-gradient">remarkable together</span>
-          </h2>
-          <p style={{ color: "#64748b", fontSize: "1rem", lineHeight: 1.8, marginBottom: "2.5rem" }}>
-            I&apos;m open to senior roles across the full stack — AI systems, backend,
-            frontend, or anything in between. If you&apos;re building something and
-            need an experienced engineer who ships, I&apos;d love to talk.
-            Remote-first, but flexible.
-          </p>
-
-          <div style={{ display: "flex", gap: "1rem", justifyContent: "center", flexWrap: "wrap", marginBottom: "2rem" }}>
-            <a
-              href="mailto:john.fredy.mor@gmail.com"
+            <SectionLabel>Contact</SectionLabel>
+            <h2
               style={{
-                background: "linear-gradient(135deg,#7c3aed,#2563eb)",
-                color: "#fff",
-                padding: "0.9rem 2rem",
-                borderRadius: "8px",
-                fontWeight: 700,
-                textDecoration: "none",
-                fontSize: "0.95rem",
+                fontSize: "clamp(2rem, 5vw, 3rem)",
+                fontWeight: 800,
+                marginBottom: "1rem",
+                color: "#e2e8f0",
+                textShadow: "0 0 40px rgba(157,0,255,0.2)",
               }}
             >
-              Send me an email
-            </a>
-            <a
-              href="https://linkedin.com/in/johnfmorales"
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{
-                background: "rgba(255,255,255,0.05)",
-                border: "1px solid rgba(255,255,255,0.12)",
-                color: "#f1f5f9",
-                padding: "0.9rem 2rem",
-                borderRadius: "8px",
-                fontWeight: 600,
-                textDecoration: "none",
-                fontSize: "0.95rem",
-              }}
-            >
-              LinkedIn
-            </a>
-            <a
-              href="https://github.com/JohnFreddy"
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{
-                background: "rgba(255,255,255,0.05)",
-                border: "1px solid rgba(255,255,255,0.12)",
-                color: "#f1f5f9",
-                padding: "0.9rem 2rem",
-                borderRadius: "8px",
-                fontWeight: 600,
-                textDecoration: "none",
-                fontSize: "0.95rem",
-              }}
-            >
-              GitHub
-            </a>
-          </div>
-
-          <div style={{ color: "#475569", fontSize: "0.82rem", lineHeight: 2 }}>
-            <p>john.fredy.mor@gmail.com · +57 321 721 4019</p>
-            <p>Medellín, Colombia · Open to remote worldwide</p>
-            <p style={{ marginTop: "0.25rem" }}>
-              <span style={{ color: "#64748b" }}>Languages: </span>
-              Spanish (Native) · English (Professional)
+              Let&apos;s build something
+              <br />
+              <span className="text-gradient">remarkable together</span>
+            </h2>
+            <p style={{ color: "#8a9ab7", fontSize: "1rem", lineHeight: 1.8, marginBottom: "2.5rem" }}>
+              I&apos;m open to senior roles across the full stack — AI systems, backend,
+              frontend, or anything in between. If you&apos;re building something and
+              need an experienced engineer who ships, I&apos;d love to talk.
+              Remote-first, but flexible.
             </p>
+
+            <div style={{ display: "flex", gap: "1rem", justifyContent: "center", flexWrap: "wrap", marginBottom: "2rem" }}>
+              <a
+                href="mailto:john.fredy.mor@gmail.com"
+                style={{
+                  background: "linear-gradient(135deg, #9d00ff, #00aacc)",
+                  color: "#fff",
+                  padding: "0.9rem 2rem",
+                  borderRadius: "8px",
+                  fontWeight: 700,
+                  textDecoration: "none",
+                  fontSize: "0.95rem",
+                  boxShadow: "0 0 20px rgba(157,0,255,0.4)",
+                }}
+              >
+                Send me an email
+              </a>
+              <a
+                href="https://linkedin.com/in/johnfmorales"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  background: "rgba(0, 255, 255, 0.04)",
+                  border: "1px solid rgba(0, 255, 255, 0.15)",
+                  color: "#e2e8f0",
+                  padding: "0.9rem 2rem",
+                  borderRadius: "8px",
+                  fontWeight: 600,
+                  textDecoration: "none",
+                  fontSize: "0.95rem",
+                }}
+              >
+                LinkedIn
+              </a>
+              <a
+                href="https://github.com/JohnFreddy"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  background: "rgba(0, 255, 255, 0.04)",
+                  border: "1px solid rgba(0, 255, 255, 0.15)",
+                  color: "#e2e8f0",
+                  padding: "0.9rem 2rem",
+                  borderRadius: "8px",
+                  fontWeight: 600,
+                  textDecoration: "none",
+                  fontSize: "0.95rem",
+                }}
+              >
+                GitHub
+              </a>
+            </div>
+
+            <div style={{ color: "#8a9ab7", fontSize: "0.82rem", lineHeight: 2 }}>
+              <p>john.fredy.mor@gmail.com · +57 321 721 4019</p>
+              <p>Medellín, Colombia · Open to remote worldwide</p>
+              <p style={{ marginTop: "0.25rem" }}>
+                <span style={{ color: "#8a9ab7" }}>Languages: </span>
+                Spanish (Native) · English (Professional)
+              </p>
+            </div>
           </div>
-        </div>
-      </Section>
+        </Section>
 
-      {/* ── Footer ───────────────────────────────────────────── */}
-      <footer
-        style={{
-          borderTop: "1px solid rgba(255,255,255,0.06)",
-          padding: "2rem",
-          textAlign: "center",
-          color: "#334155",
-          fontSize: "0.8rem",
-        }}
-      >
-        <span>
-          Built with{" "}
-          <span style={{ color: "#7c3aed" }}>Next.js + Tailwind</span> ·{" "}
-          Designed &amp; developed by{" "}
-          <span style={{ color: "#a78bfa" }}>Me 💜</span> ·{" "}
-          {new Date().getFullYear()}
-        </span>
-      </footer>
+        {/* ── Footer ───────────────────────────────────────────── */}
+        <footer
+          style={{
+            borderTop: "1px solid rgba(0,255,255,0.07)",
+            padding: "2rem",
+            textAlign: "center",
+            color: "#2a3a4a",
+            fontSize: "0.8rem",
+          }}
+        >
+          <span>
+            Built with{" "}
+            <span style={{ color: "#9d00ff" }}>Next.js + Tailwind</span> ·{" "}
+            Designed &amp; developed by{" "}
+            <span style={{ color: "#cc88ff" }}>Me 💜</span> ·{" "}
+            {new Date().getFullYear()}
+          </span>
+        </footer>
 
-      {/* Mobile nav override style */}
-      <style>{`
-        @media (max-width: 640px) {
-          .hidden-mobile { display: none !important; }
-        }
-        @media (min-width: 641px) {
-          .hidden-mobile { display: flex !important; }
-        }
-      `}</style>
+        {/* Mobile nav override style */}
+        <style>{`
+          @media (max-width: 640px) {
+            .hidden-mobile { display: none !important; }
+          }
+          @media (min-width: 641px) {
+            .hidden-mobile { display: flex !important; }
+          }
+        `}</style>
+      </div>
     </>
   );
 }
