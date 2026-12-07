@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local design skill (large, not used by the site)
+.claude/skills/design-taste-frontend/
